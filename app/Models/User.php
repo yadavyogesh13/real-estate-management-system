@@ -61,4 +61,83 @@ class User extends Authenticatable
     {
         return $this->hasMany(Property::class);
     }
+
+    public function uploadedPropertyDocuments(): HasMany
+    {
+        return $this->hasMany(
+            PropertyDocument::class,
+            'uploaded_by'
+        );
+    }
+
+    // Leads assigned to this employee.
+    public function assignedLeads(): HasMany
+    {
+        return $this->hasMany(Lead::class, 'assigned_to');
+    }
+
+    // Leads created by this user.
+    public function createdLeads(): HasMany
+    {
+        return $this->hasMany(Lead::class, 'created_by');
+    }
+
+    // Activities performed by this user.
+    public function leadActivities(): HasMany
+    {
+        return $this->hasMany(LeadActivity::class, 'performed_by');
+    }
+
+    public function assignedSiteVisits(): HasMany
+    {
+        return $this->hasMany(SiteVisit::class, 'assigned_to');
+    }
+
+    public function createdSiteVisits(): HasMany
+    {
+        return $this->hasMany(SiteVisit::class, 'created_by');
+    }
+
+    // Contact messages assigned to this user
+    public function assignedContactMessages(): HasMany
+    {
+        return $this->hasMany(ContactMessage::class, 'assigned_to');
+    }
+
+    // Contact messages manually created by this user
+    public function createdContactMessages(): HasMany
+    {
+        return $this->hasMany(ContactMessage::class, 'created_by');
+    }
+
+    // Property submissions reviewed by this user
+    public function reviewedPropertySubmissions(): HasMany
+    {
+        return $this->hasMany(
+            PropertyOwnerSubmission::class,
+            'reviewed_by'
+        );
+    }
+
+    public function blogs(): HasMany
+    {
+        return $this->hasMany(Blog::class, 'author_id');
+    }
+
+    public function pages(): HasMany
+    {
+        return $this->hasMany(Page::class, 'author_id');
+    }
+    
+
+    public function propertyViews()
+    {
+        return $this->hasMany(PropertyView::class);
+    }
+
+    public function activityLogs()
+    {
+        return $this->hasMany(ActivityLog::class);
+    }
+
 }

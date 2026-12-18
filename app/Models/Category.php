@@ -66,4 +66,10 @@ class Category extends Model
     {
         return $query->whereNull('parent_id');
     }
+
+    // Property owner submissions under this category
+    public function ownerSubmissions(): HasMany
+    {
+        return $this->hasMany(PropertyOwnerSubmission::class);
+    }
 }

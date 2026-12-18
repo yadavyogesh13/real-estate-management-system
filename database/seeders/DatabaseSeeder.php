@@ -21,6 +21,13 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             LocationSeeder::class,
             AmenitySeeder::class,
+            PropertySeeder::class,
+            LeadSeeder::class,
+            SiteVisitSeeder::class,
+            ContactAndOwnerSubmissionSeeder::class,
+            BlogCategorySeeder::class,
+            BlogSeeder::class,
+            PageSeeder::class,
         ]);
     }
 }

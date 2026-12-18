@@ -74,4 +74,10 @@ class Location extends Model
     {
         return $query->where('location_type', $type);
     }
+
+    // Property owner submissions for this location
+    public function ownerSubmissions(): HasMany
+    {
+        return $this->hasMany(PropertyOwnerSubmission::class);
+    }
 }

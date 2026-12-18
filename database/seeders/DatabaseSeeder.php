@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
             BlogCategorySeeder::class,
             BlogSeeder::class,
             PageSeeder::class,
+            ApiPermissionSeeder::class,
         ]);
     }
 }

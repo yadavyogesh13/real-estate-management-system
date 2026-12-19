@@ -128,7 +128,7 @@ class Property extends Model
     // Published properties.
     public function scopePublished($query)
     {
-        return $query->where('status', 'published');
+        return $query->where('status', 'published')->whereNotNull('published_at');
     }
 
     // Sale properties.

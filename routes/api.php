@@ -7,6 +7,8 @@ use App\Http\Controllers\Api\V1\PropertyImageController;
 use App\Http\Controllers\Api\V1\LeadController;
 use App\Http\Controllers\Api\V1\LeadActivityController;
 use App\Http\Controllers\Api\V1\LeadPropertyController;
+use App\Http\Controllers\Api\V1\SiteVisitController;
+use App\Http\Controllers\Api\V1\LeadSiteVisitController;
 
 Route::prefix('v1')->group(function () {
 
@@ -81,7 +83,7 @@ Route::prefix('v1')->group(function () {
             [PropertyImageController::class, 'setPrimary']
         )->whereNumber('property');
 
-    });
+        });
 
 
 
@@ -174,6 +176,69 @@ Route::prefix('v1')->group(function () {
             )->whereNumber('lead')
                 ->middleware('permission:lead.mark_lost');
         });
+    
+    Route::middleware('auth:sanctum')
+    ->group(function () {
+
+        Route::middleware('permission:site_visit.view')->group(function () {
+            Route::get('/site-visits', [SiteVisitController::class, 'index']);
+
+            Route::get('/site-visits/{siteVisit}', [
+                SiteVisitController::class,
+                'show',
+            ]);
+
+            Route::get('/leads/{lead}/site-visits', [
+                LeadSiteVisitController::class,
+                'index',
+            ]);
+        });
+
+        Route::post('/site-visits', [
+            SiteVisitController::class,
+            'store',
+        ]);
+
+        Route::put('/site-visits/{siteVisit}', [
+            SiteVisitController::class,
+            'update',
+        ]);
+
+        Route::patch('/site-visits/{siteVisit}', [
+            SiteVisitController::class,
+            'update',
+        ]);
+
+        Route::patch('/site-visits/{siteVisit}/assign', [
+            SiteVisitController::class,
+            'assign',
+        ]);
+
+        Route::patch('/site-visits/{siteVisit}/confirm', [
+            SiteVisitController::class,
+            'confirm',
+        ])->middleware('permission:site_visit.confirm');
+
+        Route::patch('/site-visits/{siteVisit}/reschedule', [
+            SiteVisitController::class,
+            'reschedule',
+        ]);
+
+        Route::patch('/site-visits/{siteVisit}/complete', [
+            SiteVisitController::class,
+            'complete',
+        ]);
+
+        Route::patch('/site-visits/{siteVisit}/no-show', [
+            SiteVisitController::class,
+            'noShow',
+        ])->middleware('permission:site_visit.no_show');
+
+        Route::patch('/site-visits/{siteVisit}/cancel', [
+            SiteVisitController::class,
+            'cancel',
+        ]);
+    });
 
     
     /*

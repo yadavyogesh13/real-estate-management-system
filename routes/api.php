@@ -4,6 +4,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\PropertyController;
 use App\Http\Controllers\Api\V1\PropertyImageController;
+use App\Http\Controllers\Api\V1\LeadController;
+use App\Http\Controllers\Api\V1\LeadActivityController;
+use App\Http\Controllers\Api\V1\LeadPropertyController;
 
 Route::prefix('v1')->group(function () {
 
@@ -19,8 +22,8 @@ Route::prefix('v1')->group(function () {
 
 
     Route::middleware('auth:sanctum')
-    ->prefix('properties')
-    ->group(function () {
+        ->prefix('properties')
+        ->group(function () {
 
         // Property CRUD
         Route::get('/', [PropertyController::class, 'index'])
@@ -79,6 +82,99 @@ Route::prefix('v1')->group(function () {
         )->whereNumber('property');
 
     });
+
+
+
+    // Lead Management APIs
+    Route::middleware('auth:sanctum')
+        ->prefix('leads')
+        ->group(function () {
+
+            // Lead CRUD
+            Route::get('/', [LeadController::class, 'index'])
+                ->middleware('permission:lead.view');
+
+            Route::post('/', [LeadController::class, 'store'])
+                ->middleware('permission:lead.create');
+
+            Route::get('/{lead}', [LeadController::class, 'show'])
+                ->whereNumber('lead')
+                ->middleware('permission:lead.view');
+
+            Route::put('/{lead}', [LeadController::class, 'update'])
+                ->whereNumber('lead')
+                ->middleware('permission:lead.update');
+
+            Route::patch('/{lead}', [LeadController::class, 'update'])
+                ->whereNumber('lead')
+                ->middleware('permission:lead.update');
+
+            Route::delete('/{lead}', [LeadController::class, 'destroy'])
+                ->whereNumber('lead')
+                ->middleware('permission:lead.delete');
+
+            // Assignment
+            Route::patch(
+                '/{lead}/assign',
+                [LeadController::class, 'assign']
+            )->whereNumber('lead')
+                ->middleware('permission:lead.assign');
+
+            // Status
+            Route::patch(
+                '/{lead}/status',
+                [LeadController::class, 'updateStatus']
+            )->whereNumber('lead')
+                ->middleware('permission:lead.status.update');
+
+            // Follow-up
+            Route::patch(
+                '/{lead}/follow-up',
+                [LeadController::class, 'followUp']
+            )->whereNumber('lead')
+                ->middleware('permission:lead.follow_up.update');
+
+            // Activities
+            Route::get(
+                '/{lead}/activities',
+                [LeadActivityController::class, 'index']
+            )->whereNumber('lead')
+                ->middleware('permission:lead.activity.view');
+
+            Route::post(
+                '/{lead}/activities',
+                [LeadActivityController::class, 'store']
+            )->whereNumber('lead')
+                ->middleware('permission:lead.activity.create');
+
+            // Interested properties
+            Route::put(
+                '/{lead}/properties',
+                [LeadPropertyController::class, 'sync']
+            )->whereNumber('lead')
+                ->middleware('permission:lead.property.manage');
+
+            Route::delete(
+                '/{lead}/properties/{property}',
+                [LeadPropertyController::class, 'destroy']
+            )->whereNumber('lead')
+                ->whereNumber('property')
+                ->middleware('permission:lead.property.manage');
+
+            // Final pipeline actions
+            Route::post(
+                '/{lead}/convert',
+                [LeadController::class, 'convert']
+            )->whereNumber('lead')
+                ->middleware('permission:lead.convert');
+
+            Route::post(
+                '/{lead}/mark-lost',
+                [LeadController::class, 'markLost']
+            )->whereNumber('lead')
+                ->middleware('permission:lead.mark_lost');
+        });
+
     
     /*
     |--------------------------------------------------------------------------

@@ -30,6 +30,7 @@ class DatabaseSeeder extends Seeder
             PageSeeder::class,
             ApiPermissionSeeder::class,
             SiteVisitPermissionSeeder::class,
+            ContactOwnerPermissionSeeder::class,
         ]);
     }
 }

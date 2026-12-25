@@ -11,6 +11,8 @@ use App\Http\Controllers\Api\V1\SiteVisitController;
 use App\Http\Controllers\Api\V1\LeadSiteVisitController;
 use App\Http\Controllers\Api\V1\ContactMessageController;
 use App\Http\Controllers\Api\V1\PropertyOwnerSubmissionController;
+use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\ReportController;
 
 Route::prefix('v1')->group(function () {
 
@@ -359,6 +361,64 @@ Route::prefix('v1')->group(function () {
             );
         })->middleware('role:admin');
 
+    });
+
+    // Dashboard APIs
+    Route::prefix('dashboard')
+    ->middleware('permission:dashboard.view')
+    ->group(function () {
+
+        Route::get('/overview', [
+            DashboardController::class,
+            'overview',
+        ]);
+
+        Route::get('/property-stats', [
+            DashboardController::class,
+            'propertyStats',
+        ]);
+
+        Route::get('/lead-stats', [
+            DashboardController::class,
+            'leadStats',
+        ]);
+
+        Route::get('/site-visit-stats', [
+            DashboardController::class,
+            'siteVisitStats',
+        ]);
+
+        Route::get('/enquiry-stats', [
+            DashboardController::class,
+            'enquiryStats',
+        ]);
+
+        Route::get('/agent-performance', [
+            DashboardController::class,
+            'agentPerformance',
+        ]);
+    });
+
+
+    // Reports APIs
+    Route::prefix('reports')
+    ->middleware('permission:reports.view')
+    ->group(function () {
+
+        Route::get('/leads', [
+            ReportController::class,
+            'leads',
+        ]);
+
+        Route::get('/properties', [
+            ReportController::class,
+            'properties',
+        ]);
+
+        Route::get('/site-visits', [
+            ReportController::class,
+            'siteVisits',
+        ]);
     });
 
 });

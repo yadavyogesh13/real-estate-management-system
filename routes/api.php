@@ -14,6 +14,12 @@ use App\Http\Controllers\Api\V1\PropertyOwnerSubmissionController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\ReportController;
 
+use App\Http\Controllers\Api\V1\Public\PublicHomeController;
+use App\Http\Controllers\Api\V1\Public\PublicPropertyController;
+use App\Http\Controllers\Api\V1\Public\PublicMasterDataController;
+use App\Http\Controllers\Api\V1\Public\PublicBlogController;
+use App\Http\Controllers\Api\V1\Public\PublicContentController;
+
 Route::prefix('v1')->group(function () {
 
     /*
@@ -421,4 +427,44 @@ Route::prefix('v1')->group(function () {
         ]);
     });
 
+    /*
+|--------------------------------------------------------------------------
+| Public Website APIs
+|--------------------------------------------------------------------------
+*/
+
+    Route::prefix('public')
+    ->middleware('throttle:60,1')
+    ->group(function () {
+
+        // Homepage
+        Route::get('/home', [PublicHomeController::class, 'index']);
+
+        // Properties
+        Route::get('/properties', [PublicPropertyController::class, 'index']);
+        Route::get('/properties/featured', [PublicPropertyController::class, 'featured']);
+        Route::get('/properties/latest', [PublicPropertyController::class, 'latest']);
+        Route::get('/properties/{slug}', [PublicPropertyController::class, 'show']);
+
+        // Master data
+        Route::get('/categories', [PublicMasterDataController::class, 'categories']);
+        Route::get('/locations', [PublicMasterDataController::class, 'locations']);
+        Route::get('/amenities', [PublicMasterDataController::class, 'amenities']);
+
+        // Blogs
+        Route::get('/blogs', [PublicBlogController::class, 'index']);
+        Route::get('/blogs/{slug}', [PublicBlogController::class, 'show']);
+        Route::get('/blog-categories', [PublicMasterDataController::class, 'blogCategories']);
+
+        // CMS pages
+        Route::get('/pages/{slug}', [PublicContentController::class, 'page']);
+
+        // Website content
+        Route::get('/faqs', [PublicContentController::class, 'faqs']);
+        Route::get('/testimonials', [PublicContentController::class, 'testimonials']);
+        Route::get('/social-links', [PublicContentController::class, 'socialLinks']);
+        Route::get('/settings', [PublicContentController::class, 'settings']);
+    });
+
 });
+

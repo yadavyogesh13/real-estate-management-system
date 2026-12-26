@@ -14,6 +14,18 @@ use App\Http\Controllers\Api\V1\PropertyOwnerSubmissionController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\ReportController;
 
+use App\Http\Controllers\Api\V1\Admin\CategoryController;
+use App\Http\Controllers\Api\V1\Admin\LocationController;
+use App\Http\Controllers\Api\V1\Admin\AmenityController;
+
+use App\Http\Controllers\Api\V1\Admin\BlogCategoryController;
+use App\Http\Controllers\Api\V1\Admin\BlogController;
+use App\Http\Controllers\Api\V1\Admin\PageController;
+use App\Http\Controllers\Api\V1\Admin\FaqController;
+use App\Http\Controllers\Api\V1\Admin\TestimonialController;
+use App\Http\Controllers\Api\V1\Admin\SocialLinkController;
+use App\Http\Controllers\Api\V1\Admin\SettingController;
+
 use App\Http\Controllers\Api\V1\Public\PublicHomeController;
 use App\Http\Controllers\Api\V1\Public\PublicPropertyController;
 use App\Http\Controllers\Api\V1\Public\PublicMasterDataController;
@@ -427,11 +439,226 @@ Route::prefix('v1')->group(function () {
         ]);
     });
 
+
     /*
-|--------------------------------------------------------------------------
-| Public Website APIs
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | Admin Master Data APIs
+    |--------------------------------------------------------------------------
+    */
+
+    Route::prefix('admin')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        Route::middleware('permission:category.view')->group(function () {
+            Route::get('/categories', [CategoryController::class, 'index']);
+            Route::get('/categories/{category}', [CategoryController::class, 'show']);
+        });
+
+        Route::middleware('permission:category.create')->post(
+            '/categories',
+            [CategoryController::class, 'store']
+        );
+
+        Route::middleware('permission:category.update')->group(function () {
+            Route::put('/categories/{category}', [CategoryController::class, 'update']);
+            Route::patch('/categories/{category}/status', [CategoryController::class, 'status']);
+        });
+
+        Route::middleware('permission:location.view')->group(function () {
+            Route::get('/locations', [LocationController::class, 'index']);
+            Route::get('/locations/{location}', [LocationController::class, 'show']);
+        });
+
+        Route::middleware('permission:location.create')->post(
+            '/locations',
+            [LocationController::class, 'store']
+        );
+
+        Route::middleware('permission:location.update')->group(function () {
+            Route::put('/locations/{location}', [LocationController::class, 'update']);
+            Route::patch('/locations/{location}/status', [LocationController::class, 'status']);
+        });
+
+        Route::middleware('permission:amenity.view')->group(function () {
+            Route::get('/amenities', [AmenityController::class, 'index']);
+            Route::get('/amenities/{amenity}', [AmenityController::class, 'show']);
+        });
+
+        Route::middleware('permission:amenity.create')->post(
+            '/amenities',
+            [AmenityController::class, 'store']
+        );
+
+        Route::middleware('permission:amenity.update')->group(function () {
+            Route::put('/amenities/{amenity}', [AmenityController::class, 'update']);
+            Route::patch('/amenities/{amenity}/status', [AmenityController::class, 'status']);
+        });
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Admin CMS APIs
+    |--------------------------------------------------------------------------
+    */
+
+    Route::prefix('admin')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        // Blog Categories
+        Route::middleware('permission:blog_category.view')->group(function () {
+            Route::get('/blog-categories', [BlogCategoryController::class, 'index']);
+            Route::get('/blog-categories/{blogCategory}', [BlogCategoryController::class, 'show']);
+        });
+
+        Route::middleware('permission:blog_category.create')->post(
+            '/blog-categories',
+            [BlogCategoryController::class, 'store']
+        );
+
+        Route::middleware('permission:blog_category.update')->group(function () {
+            Route::put('/blog-categories/{blogCategory}', [BlogCategoryController::class, 'update']);
+            Route::patch('/blog-categories/{blogCategory}/status', [BlogCategoryController::class, 'status']);
+        });
+
+        Route::middleware('permission:blog_category.delete')->delete(
+            '/blog-categories/{blogCategory}',
+            [BlogCategoryController::class, 'destroy']
+        );
+
+        // Blogs
+        Route::middleware('permission:blog.view')->group(function () {
+            Route::get('/blogs', [BlogController::class, 'index']);
+            Route::get('/blogs/{blog}', [BlogController::class, 'show']);
+        });
+
+        Route::middleware('permission:blog.create')->post(
+            '/blogs',
+            [BlogController::class, 'store']
+        );
+
+        Route::middleware('permission:blog.update')->put(
+            '/blogs/{blog}',
+            [BlogController::class, 'update']
+        );
+
+        Route::middleware('permission:blog.publish')->group(function () {
+            Route::patch('/blogs/{blog}/publish', [BlogController::class, 'publish']);
+            Route::patch('/blogs/{blog}/unpublish', [BlogController::class, 'unpublish']);
+        });
+
+        Route::middleware('permission:blog.delete')->delete(
+            '/blogs/{blog}',
+            [BlogController::class, 'destroy']
+        );
+
+        // CMS Pages
+        Route::middleware('permission:page.view')->group(function () {
+            Route::get('/pages', [PageController::class, 'index']);
+            Route::get('/pages/{page}', [PageController::class, 'show']);
+        });
+
+        Route::middleware('permission:page.create')->post(
+            '/pages',
+            [PageController::class, 'store']
+        );
+
+        Route::middleware('permission:page.update')->put(
+            '/pages/{page}',
+            [PageController::class, 'update']
+        );
+
+        Route::middleware('permission:page.publish')->group(function () {
+            Route::patch('/pages/{page}/publish', [PageController::class, 'publish']);
+            Route::patch('/pages/{page}/unpublish', [PageController::class, 'unpublish']);
+        });
+
+        Route::middleware('permission:page.delete')->delete(
+            '/pages/{page}',
+            [PageController::class, 'destroy']
+        );
+
+        // FAQs
+        Route::middleware('permission:faq.view')->group(function () {
+            Route::get('/faqs', [FaqController::class, 'index']);
+            Route::get('/faqs/{faq}', [FaqController::class, 'show']);
+        });
+
+        Route::middleware('permission:faq.create')->post(
+            '/faqs',
+            [FaqController::class, 'store']
+        );
+
+        Route::middleware('permission:faq.update')->group(function () {
+            Route::put('/faqs/{faq}', [FaqController::class, 'update']);
+            Route::patch('/faqs/{faq}/status', [FaqController::class, 'status']);
+        });
+
+        Route::middleware('permission:faq.delete')->delete(
+            '/faqs/{faq}',
+            [FaqController::class, 'destroy']
+        );
+
+        // Testimonials
+        Route::middleware('permission:testimonial.view')->group(function () {
+            Route::get('/testimonials', [TestimonialController::class, 'index']);
+            Route::get('/testimonials/{testimonial}', [TestimonialController::class, 'show']);
+        });
+
+        Route::middleware('permission:testimonial.create')->post(
+            '/testimonials',
+            [TestimonialController::class, 'store']
+        );
+
+        Route::middleware('permission:testimonial.update')->group(function () {
+            Route::put('/testimonials/{testimonial}', [TestimonialController::class, 'update']);
+            Route::patch('/testimonials/{testimonial}/status', [TestimonialController::class, 'status']);
+        });
+
+        Route::middleware('permission:testimonial.delete')->delete(
+            '/testimonials/{testimonial}',
+            [TestimonialController::class, 'destroy']
+        );
+
+        // Social Links
+        Route::middleware('permission:social_link.view')->group(function () {
+            Route::get('/social-links', [SocialLinkController::class, 'index']);
+            Route::get('/social-links/{socialLink}', [SocialLinkController::class, 'show']);
+        });
+
+        Route::middleware('permission:social_link.create')->post(
+            '/social-links',
+            [SocialLinkController::class, 'store']
+        );
+
+        Route::middleware('permission:social_link.update')->group(function () {
+            Route::put('/social-links/{socialLink}', [SocialLinkController::class, 'update']);
+            Route::patch('/social-links/{socialLink}/status', [SocialLinkController::class, 'status']);
+        });
+
+        Route::middleware('permission:social_link.delete')->delete(
+            '/social-links/{socialLink}',
+            [SocialLinkController::class, 'destroy']
+        );
+
+        // Settings
+        Route::middleware('permission:setting.view')->get(
+            '/settings',
+            [SettingController::class, 'index']
+        );
+
+        Route::middleware('permission:setting.update')->put(
+            '/settings',
+            [SettingController::class, 'update']
+        );
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Public Website APIs
+    |--------------------------------------------------------------------------
+    */
 
     Route::prefix('public')
     ->middleware('throttle:60,1')

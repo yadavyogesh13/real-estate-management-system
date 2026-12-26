@@ -32,6 +32,8 @@ class DatabaseSeeder extends Seeder
             SiteVisitPermissionSeeder::class,
             ContactOwnerPermissionSeeder::class,
             DashboardPermissionSeeder::class,
+            MasterDataPermissionSeeder::class,
+            CmsPermissionSeeder::class,
         ]);
     }
 }

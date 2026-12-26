@@ -53,8 +53,10 @@
     @endif
 
     @if($can('lead.view'))
-        <a href="#" class="sidebar-link">
-            <i class="bi bi-people"></i> Leads
+        <a href="{{ route('admin.leads.index') }}"
+            class="sidebar-link {{ request()->routeIs('admin.leads.*') ? 'active' : '' }}">
+            <i class="bi bi-people"></i>
+            Leads
         </a>
     @endif
 

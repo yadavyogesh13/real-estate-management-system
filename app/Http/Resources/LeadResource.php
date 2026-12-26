@@ -28,6 +28,8 @@ class LeadResource extends JsonResource
             'budget_max' => $this->budget_max,
 
             'preferred_listing_type' => $this->preferred_listing_type,
+            'preferred_category_id' => $this->preferred_category_id,
+            'preferred_location_id' => $this->preferred_location_id,
             'preferred_bedrooms' => $this->preferred_bedrooms,
             'preferred_area_min' => $this->preferred_area_min,
             'preferred_area_max' => $this->preferred_area_max,

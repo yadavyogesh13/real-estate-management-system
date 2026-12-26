@@ -93,7 +93,7 @@ class LeadService
      */
     public function assign(
         Lead $lead,
-        User $assignee,
+        ?User $assignee,
         User $performedBy
     ): Lead {
         return DB::transaction(function () use (
@@ -104,17 +104,21 @@ class LeadService
             $oldAssignee = $lead->assigned_to;
 
             $lead->update([
-                'assigned_to' => $assignee->id,
+                'assigned_to' => $assignee?->id,
             ]);
+
+            $description = $assignee
+                ? 'Lead assigned to ' . $assignee->name
+                : 'Lead assignment was cleared.';
 
             $this->addSystemActivity(
                 $lead,
                 $performedBy->id,
-                'Lead assigned',
-                'Lead assigned to ' . $assignee->name,
+                $assignee ? 'Lead assigned' : 'Lead unassigned',
+                $description,
                 [
                     'old_assigned_to' => $oldAssignee,
-                    'new_assigned_to' => $assignee->id,
+                    'new_assigned_to' => $assignee?->id,
                 ]
             );
 

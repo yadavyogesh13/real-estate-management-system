@@ -5,82 +5,75 @@ namespace App\Services;
 use App\Models\Property;
 use App\Models\PropertyView;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class PropertyViewService
 {
-    /**
-     * Record a property view.
-     *
-     * Repeat views from the same visitor for the same property
-     * are ignored for 30 minutes.
-     */
-    public function record(Property $property, Request $request): ?PropertyView
+    public function track(Property $property, Request $request): array
     {
-        // Only count publicly published properties.
         if ($property->status !== 'published') {
-            return null;
+            abort(404, 'Property not found.');
         }
 
-        $secret = (string) config('app.key');
-
-        $ip = (string) $request->ip();
         $userAgent = (string) $request->userAgent();
 
-        $visitorHash = null;
-        $ipHash = null;
+        // Use a keyed hash. Never save the raw IP address.
+        $visitorHash = hash_hmac(
+            'sha256',
+            ($request->ip() ?? 'unknown') . '|' . $userAgent,
+            (string) config('app.key')
+        );
 
-        if ($ip !== '') {
-            $visitorHash = hash_hmac(
-                'sha256',
-                $ip . '|' . $userAgent,
-                $secret
-            );
+        $recentView = PropertyView::query()
+            ->where('property_id', $property->id)
+            ->where('visitor_hash', $visitorHash)
+            ->where('viewed_at', '>=', now()->subMinutes(30))
+            ->exists();
 
-            $ipHash = hash_hmac(
-                'sha256',
-                $ip,
-                $secret
-            );
-        }
-
-        // If a visitor identifier is available, prevent duplicate
-        // counts for this property within 30 minutes.
-        if ($visitorHash !== null) {
-            $cacheKey = "property-view:{$property->id}:{$visitorHash}";
-
-            $isNewView = Cache::add(
-                $cacheKey,
-                true,
-                now()->addMinutes(30)
-            );
-
-            if (!$isNewView) {
-                return null;
-            }
-        }
-
-        return DB::transaction(function () use (
-            $property,
-            $request,
-            $visitorHash,
-            $ipHash,
-            $userAgent
-        ) {
-            $view = PropertyView::create([
+        if (!$recentView) {
+            PropertyView::create([
                 'property_id' => $property->id,
                 'user_id' => $request->user()?->id,
                 'visitor_hash' => $visitorHash,
-                'ip_hash' => $ipHash,
-                'user_agent' => $userAgent ?: null,
-                'referrer' => $request->headers->get('referer'),
+                'source' => $request->input('source', 'direct'),
+                'referrer' => $this->safeReferrer($request),
+                'device_type' => $this->detectDevice($userAgent),
                 'viewed_at' => now(),
             ]);
+        }
 
-            $property->increment('views_count');
+        return [
+            'tracked' => !$recentView,
+            'property_id' => $property->id,
+        ];
+    }
 
-            return $view;
-        });
+    private function safeReferrer(Request $request): ?string
+    {
+        $referrer = $request->headers->get('referer');
+
+        if (!$referrer) {
+            return null;
+        }
+
+        // Avoid storing an excessively long value.
+        return mb_substr($referrer, 0, 2000);
+    }
+
+    private function detectDevice(string $userAgent): string
+    {
+        if (preg_match('/ipad|tablet/i', $userAgent)) {
+            return 'tablet';
+        }
+
+        if (preg_match('/mobile|android|iphone|ipod/i', $userAgent)) {
+            return 'mobile';
+        }
+
+        if ($userAgent === '') {
+            return 'unknown';
+        }
+
+        return 'desktop';
     }
 }

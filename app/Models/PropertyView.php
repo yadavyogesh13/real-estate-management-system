@@ -44,4 +44,14 @@ class PropertyView extends Model
     {
         return $query->whereDate('viewed_at', today());
     }
+
+    public function scopeForProperty($query, int $propertyId)
+    {
+        return $query->where('property_id', $propertyId);
+    }
+
+    public function scopeBetweenDates($query, $from, $to)
+    {
+        return $query->whereBetween('viewed_at', [$from, $to]);
+    }
 }

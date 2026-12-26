@@ -26,6 +26,9 @@ use App\Http\Controllers\Api\V1\Admin\TestimonialController;
 use App\Http\Controllers\Api\V1\Admin\SocialLinkController;
 use App\Http\Controllers\Api\V1\Admin\SettingController;
 
+use App\Http\Controllers\Api\V1\PropertyViewController;
+use App\Http\Controllers\Api\V1\Admin\PropertyAnalyticsController;
+
 use App\Http\Controllers\Api\V1\Public\PublicHomeController;
 use App\Http\Controllers\Api\V1\Public\PublicPropertyController;
 use App\Http\Controllers\Api\V1\Public\PublicMasterDataController;
@@ -654,6 +657,36 @@ Route::prefix('v1')->group(function () {
         );
     });
 
+    Route::post(
+        '/properties/{property}/view',
+        [PropertyViewController::class, 'store']
+    )->middleware('throttle:30,1');
+
+    Route::prefix('admin')
+    ->middleware('auth:sanctum')
+    ->group(function () {
+
+        Route::prefix('analytics')
+            ->middleware('permission:property_analytics.view')
+            ->group(function () {
+
+                Route::get(
+                    '/property-views',
+                    [PropertyAnalyticsController::class, 'overview']
+                );
+
+                Route::get(
+                    '/top-properties',
+                    [PropertyAnalyticsController::class, 'topProperties']
+                );
+
+                Route::get(
+                    '/properties/{property}/views',
+                    [PropertyAnalyticsController::class, 'propertyViews']
+                );
+            });
+    });
+
     /*
     |--------------------------------------------------------------------------
     | Public Website APIs
@@ -694,4 +727,3 @@ Route::prefix('v1')->group(function () {
     });
 
 });
-

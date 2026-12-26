@@ -27,8 +27,10 @@
     <div class="sidebar-section">Property Management</div>
 
     @if($can('property.view'))
-        <a href="#" class="sidebar-link">
-            <i class="bi bi-buildings"></i> Properties
+        <a href="{{ route('admin.properties.index') }}"
+            class="sidebar-link {{ request()->routeIs('admin.properties.*') ? 'active' : '' }}">
+            <i class="bi bi-buildings"></i>
+            Properties
         </a>
     @endif
 

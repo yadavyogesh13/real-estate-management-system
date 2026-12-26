@@ -5,6 +5,8 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use App\Http\Middleware\CheckPermission;
 use App\Http\Middleware\CheckRole;
+use App\Http\Middleware\EnsureAdminPanelAccess;
+
 
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -18,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'permission' => CheckPermission::class,
             'role' => CheckRole::class,
+            'admin.access' => EnsureAdminPanelAccess::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

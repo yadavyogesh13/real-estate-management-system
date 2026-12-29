@@ -1045,6 +1045,7 @@
     );
 </script>
 
+<script src="{{ asset('js/admin-api.js') }}"></script>
 <script src="{{ asset('js/admin/lead-details.js') }}"></script>
 <script src="{{ asset('js/admin/lead-activities.js') }}"></script>
 <script src="{{ asset('js/admin/lead-management.js') }}"></script>

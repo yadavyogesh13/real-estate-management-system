@@ -136,9 +136,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
             showFeedback(response.message || 'Agent assigned successfully.');
 
-            if (typeof loadLeadDetails === 'function') {
-                await loadLeadDetails();
-            }
+            const assignedAgent = response.data?.assigned_to?.name
+                || agentSelect.selectedOptions[0]?.textContent
+                || 'Unassigned';
+            const leadAgent = document.getElementById('leadAgent');
+            if (leadAgent) leadAgent.textContent = assignedAgent;
 
         } catch (error) {
             console.error('Lead assignment error:', error);

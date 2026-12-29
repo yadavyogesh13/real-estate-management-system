@@ -59,10 +59,15 @@
             Leads
         </a>
     @endif
+   
+    @if($can('site_visit.view'))
+        <a href="{{ route('admin.site-visits.index') }}"
+            class="sidebar-link {{ request()->routeIs('admin.site-visits.*') ? 'active' : '' }}">
 
-    <a href="#" class="sidebar-link">
-        <i class="bi bi-calendar-check"></i> Site Visits
-    </a>
+            <i class="bi bi-calendar-check"></i>
+            Site Visits
+        </a>
+    @endif
 
     <a href="#" class="sidebar-link">
         <i class="bi bi-envelope"></i> Contact Messages

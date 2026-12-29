@@ -153,6 +153,18 @@
                         </select>
                     </div>
 
+                    {{-- Featured Property Filter --}}
+                    <div class="col-md-2">
+                        <label for="featuredFilter" class="form-label">
+                            Featured Status
+                        </label>
+
+                        <select id="featuredFilter" class="form-select">
+                            <option value="">All Properties</option>
+                            <option value="1">Featured</option>
+                            <option value="0">Not Featured</option>
+                        </select>
+                    </div>
                 </div>
             </div>
 
@@ -475,15 +487,20 @@
 
 @endpush
 
+@include('admin.properties.partials.image-gallery')
+@include('admin.properties.partials.document-manager')
+@include('admin.properties.partials.status-history')
+@include('admin.properties.partials.enquiries')
 
 {{-- ========================================================= --}}
 {{-- PAGE JAVASCRIPT --}}
 {{-- ========================================================= --}}
 
 @push('scripts')
-
     <script src="{{ asset('js/admin-api.js') }}"></script>
-
     <script src="{{ asset('js/admin/properties.js') }}"></script>
-
+    <script src="{{ asset('js/admin/property-images.js') }}"></script>
+    <script src="{{ asset('js/admin/property-documents.js') }}"></script>
+    <script src="{{ asset('js/admin/property-status-history.js') }}"></script>
+    <script src="{{ asset('js/admin/property-enquiries.js') }}"></script>
 @endpush

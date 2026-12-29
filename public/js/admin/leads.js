@@ -149,6 +149,14 @@ document.addEventListener('DOMContentLoaded', async function () {
             return `
                 <tr>
                     <td>
+                        <input
+                            type="checkbox"
+                            class="form-check-input lead-row-checkbox"
+                            value="${lead.id}"
+                            aria-label="Select lead ${lead.id}"
+                        >
+                    </td>
+                    <td>
                         <div class="lead-customer-name">
                             ${escapeHtml(lead.name)}
                         </div>
@@ -742,4 +750,6 @@ document.addEventListener('DOMContentLoaded', async function () {
         }
     }
 
+    window.getFilters = getFilters;
+    window.loadLeads = loadLeads;
 });

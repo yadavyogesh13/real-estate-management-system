@@ -142,6 +142,28 @@
                     </select>
                 </div>
 
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <input
+                        type="text"
+                        id="savedFilterName"
+                        class="form-control form-control-sm"
+                        placeholder="Filter name"
+                        style="max-width: 180px;"
+                    >
+
+                    <button type="button" id="saveLeadFilterBtn" class="btn btn-sm btn-outline-primary">
+                        Save Current Filters
+                    </button>
+
+                    <select id="savedLeadFilters" class="form-select form-select-sm" style="max-width: 220px;">
+                        <option value="">Saved filters...</option>
+                    </select>
+
+                    <button type="button" id="deleteSavedLeadFilterBtn" class="btn btn-sm btn-outline-danger">
+                        Delete Saved Filter
+                    </button>
+                </div>
+
                 <div class="col-xl-4 col-md-6 d-flex align-items-end gap-2">
                     <button type="button" class="btn btn-primary" id="applyLeadFilters">
                         <i class="bi bi-funnel me-1"></i> Apply Filters
@@ -151,6 +173,64 @@
                         Reset
                     </button>
                 </div>
+
+            </div>
+        </div>
+    </div>
+
+    {{-- Bulk Action Bar --}}
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+
+                <span class="fw-semibold">
+                    Selected: <span id="selectedLeadCount">0</span>
+                </span>
+
+                @if(auth()->user()?->role?->slug === 'admin' || auth()->user()?->hasPermission('lead.assign'))
+                    <select id="bulkAssignAgent" class="form-select form-select-sm" style="width: 190px;">
+                        <option value="">Assign agent...</option>
+                    </select>
+
+                    <button type="button" id="bulkAssignBtn" class="btn btn-sm btn-primary" disabled>
+                        Assign
+                    </button>
+                @endif
+
+                @if(auth()->user()?->role?->slug === 'admin' || auth()->user()?->hasPermission('lead.status.update'))
+                    <select id="bulkStatus" class="form-select form-select-sm" style="width: 170px;">
+                        <option value="">Change status...</option>
+                        <option value="new">New</option>
+                        <option value="contacted">Contacted</option>
+                        <option value="qualified">Qualified</option>
+                        <option value="visit_scheduled">Visit Scheduled</option>
+                        <option value="negotiation">Negotiation</option>
+                    </select>
+
+                    <button type="button" id="bulkStatusBtn" class="btn btn-sm btn-outline-primary" disabled>
+                        Update Status
+                    </button>
+                @endif
+
+                @if(auth()->user()?->role?->slug === 'admin' || auth()->user()?->hasPermission('lead.update'))
+                    <select id="bulkPriority" class="form-select form-select-sm" style="width: 150px;">
+                        <option value="">Change priority...</option>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                        <option value="urgent">Urgent</option>
+                    </select>
+
+                    <button type="button" id="bulkPriorityBtn" class="btn btn-sm btn-outline-primary" disabled>
+                        Update Priority
+                    </button>
+                @endif
+
+                @if(auth()->user()?->role?->slug === 'admin' || auth()->user()?->hasPermission('lead.view'))
+                    <button type="button" id="exportLeadsBtn" class="btn btn-sm btn-success ms-auto">
+                        <i class="bi bi-download"></i> Export CSV
+                    </button>
+                @endif
 
             </div>
         </div>
@@ -173,6 +253,9 @@
 
                     <thead class="table-light">
                         <tr>
+                            <th width="40">
+                                <input type="checkbox" id="selectAllLeads" class="form-check-input">
+                            </th>
                             <th style="min-width:190px;">Customer</th>
                             <th style="min-width:140px;">Phone</th>
                             <th style="min-width:120px;">Source</th>
@@ -378,4 +461,5 @@
     window.CAN_UPDATE_LEADS = @json(auth()->user()?->role?->slug === 'admin' || auth()->user()?->hasPermission('lead.update'));
 </script>
 <script src="{{ asset('js/admin/leads.js') }}"></script>
+<script src="{{ asset('js/admin/lead-bulk-actions.js') }}"></script>
 @endpush

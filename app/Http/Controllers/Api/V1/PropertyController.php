@@ -7,6 +7,7 @@ use App\Http\Requests\Api\V1\StorePropertyRequest;
 use App\Http\Requests\Api\V1\UpdatePropertyRequest;
 use App\Http\Resources\PropertyResource;
 use App\Models\Property;
+use App\Models\ContactMessage;
 use App\Services\ActivityLogger;
 use App\Services\PropertyService;
 use App\Repositories\PropertyRepository;
@@ -393,4 +394,42 @@ class PropertyController extends Controller
             'Property amenities updated successfully.'
         );
     }
+
+
+    /**
+     * AJAX: Get enquiries associated with a property.
+     */
+    public function enquiries(Property $property)
+    {
+        $enquiries = ContactMessage::query()
+            ->where('property_id', $property->id)
+            ->latest()
+            ->paginate(15);
+
+        $data = $enquiries->getCollection()->map(function ($enquiry) {
+            return [
+                'id' => $enquiry->id,
+                'name' => $enquiry->name,
+                'email' => $enquiry->email,
+                'phone' => $enquiry->phone,
+                'subject' => $enquiry->subject,
+                'message' => $enquiry->message,
+                'source' => $enquiry->source,
+                'status' => $enquiry->status,
+                'created_at' => $enquiry->created_at?->format('d M Y, h:i A'),
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'data' => $data,
+            'meta' => [
+                'current_page' => $enquiries->currentPage(),
+                'last_page' => $enquiries->lastPage(),
+                'per_page' => $enquiries->perPage(),
+                'total' => $enquiries->total(),
+            ],
+        ]);
+    }
+
 }

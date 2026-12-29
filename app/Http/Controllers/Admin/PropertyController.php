@@ -10,6 +10,8 @@ use App\Models\Category;
 use App\Models\Location;
 use App\Models\Property;
 use App\Models\PropertyImage;
+use App\Models\PropertyStatusHistory;
+use App\Models\ContactMessage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -55,6 +57,9 @@ class PropertyController extends Controller
 
         if ($request->filled('location_id')) {
             $query->where('location_id', $request->location_id);
+        }
+        if ($request->filled('is_featured')) {
+            $query->where('is_featured', $request->boolean('is_featured'));
         }
 
         $allowedSorts = ['created_at', 'price', 'title'];
@@ -239,37 +244,93 @@ class PropertyController extends Controller
             'data' => $property->fresh(['category', 'location', 'primaryImage']),
         ]);
     }
-
+    
     /**
-     * AJAX: Change property status.
+     * AJAX: Change property status and record history.
      */
-    public function updateStatus(Request $request, Property $property)
-    {
-        $request->validate([
+    public function updateStatus(Request $request, Property $property){
+        $validated = $request->validate([
             'status' => [
                 'required',
-                Rule::in(['draft', 'published', 'sold', 'rented', 'inactive']),
+                Rule::in([
+                    'draft',
+                    'published',
+                    'sold',
+                    'rented',
+                    'inactive',
+                ]),
             ],
+            'reason' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $status = $request->status;
+        $status = $validated['status'];
 
-        $property->status = $status;
-
-        if ($status === 'published' && !$property->published_at) {
-            $property->published_at = now();
+        if (
+            $status === 'sold' &&
+            $property->listing_type !== 'sale'
+        ) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Only sale properties can be marked as sold.',
+            ], 422);
         }
 
-        if ($status !== 'published') {
-            // Keep published_at as historical information.
+        if (
+            $status === 'rented' &&
+            !in_array($property->listing_type, ['rent', 'lease'], true)
+        ) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Only rental or lease properties can be marked as rented.',
+            ], 422);
         }
 
-        $property->save();
+        $previousStatus = $property->status;
+
+        // Avoid creating duplicate history for the same status.
+        if ($previousStatus === $status) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Property already has this status.',
+                'data' => [
+                    'id' => $property->id,
+                    'status' => $property->status,
+                    'published_at' => $property->published_at,
+                ],
+            ]);
+        }
+
+        DB::transaction(function () use (
+            $property,
+            $status,
+            $previousStatus,
+            $validated
+        ) {
+            $property->status = $status;
+
+            if ($status === 'published' && !$property->published_at) {
+                $property->published_at = now();
+            }
+
+            $property->save();
+
+            PropertyStatusHistory::create([
+                'property_id' => $property->id,
+                'previous_status' => $previousStatus,
+                'new_status' => $status,
+                'changed_by' => auth()->id(),
+                'reason' => $validated['reason'] ?? null,
+            ]);
+        });
 
         return response()->json([
             'success' => true,
-            'message' => 'Property status updated.',
-            'data' => ['status' => $property->status],
+            'message' => 'Property status updated successfully.',
+            'data' => [
+                'id' => $property->id,
+                'status' => $property->status,
+                'published_at' => $property->published_at,
+            ],
         ]);
     }
 
@@ -443,4 +504,101 @@ class PropertyController extends Controller
 
         return $code;
     }
+
+
+    /**
+     * Update featured property status.
+     */
+    public function updateFeatured(Request $request, Property $property)
+    {
+        $validated = $request->validate([
+            'is_featured' => ['required', 'boolean'],
+        ]);
+
+        $property->update([
+            'is_featured' => $validated['is_featured'],
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => $property->is_featured
+                ? 'Property marked as featured successfully.'
+                : 'Property removed from featured successfully.',
+            'data' => [
+                'id' => $property->id,
+                'is_featured' => (bool) $property->is_featured,
+            ],
+        ]);
+    }
+
+
+    /**
+     * AJAX: Get property status history.
+     */
+    public function statusHistory(Property $property)
+    {
+        $histories = $property->statusHistories()
+            ->with('changedBy:id,name')
+            ->paginate(20);
+
+        $data = $histories->getCollection()->map(function ($history) {
+            return [
+                'id' => $history->id,
+                'previous_status' => $history->previous_status,
+                'new_status' => $history->new_status,
+                'changed_by' => $history->changedBy?->name ?? 'Deleted user',
+                'reason' => $history->reason,
+                'created_at' => $history->created_at?->format('d M Y, h:i A'),
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'data' => $data,
+            'meta' => [
+                'current_page' => $histories->currentPage(),
+                'last_page' => $histories->lastPage(),
+                'total' => $histories->total(),
+            ],
+        ]);
+    }
+
+
+    /**
+     * AJAX: Get enquiries associated with a property.
+     */
+    public function enquiries(Property $property)
+    {
+        $enquiries = ContactMessage::query()
+            ->where('property_id', $property->id)
+            ->latest()
+            ->paginate(15);
+
+        $data = $enquiries->getCollection()->map(function ($enquiry) {
+            return [
+                'id' => $enquiry->id,
+                'name' => $enquiry->name,
+                'email' => $enquiry->email,
+                'phone' => $enquiry->phone,
+                'subject' => $enquiry->subject,
+                'message' => $enquiry->message,
+                'source' => $enquiry->source,
+                'status' => $enquiry->status,
+                'created_at' => $enquiry->created_at?->format('d M Y, h:i A'),
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'data' => $data,
+            'meta' => [
+                'current_page' => $enquiries->currentPage(),
+                'last_page' => $enquiries->lastPage(),
+                'per_page' => $enquiries->perPage(),
+                'total' => $enquiries->total(),
+            ],
+        ]);
+    }
+
+
 }

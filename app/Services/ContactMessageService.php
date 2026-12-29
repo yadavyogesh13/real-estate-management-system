@@ -18,6 +18,7 @@ class ContactMessageService
     {
         $data['source'] = $data['source'] ?? 'website';
         $data['status'] = 'new';
+        $data['property_id'] = $data['property_id'] ?? null;  
 
         return $this->repository->create($data);
     }

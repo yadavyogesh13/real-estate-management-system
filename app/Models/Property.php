@@ -187,4 +187,15 @@ class Property extends Model
         return $this->morphMany(ActivityLog::class, 'subject');
     }
 
+    public function statusHistories(): HasMany
+    {
+        return $this->hasMany(PropertyStatusHistory::class)
+            ->latest();
+    }
+
+    public function enquiries(): HasMany
+    {
+        return $this->hasMany(ContactMessage::class);
+    }
+
 }

@@ -15,6 +15,8 @@ class ContactMessage extends Model
         'name',
         'email',
         'phone',
+        'property_id',
+        'lead_id',
         'subject',
         'message',
         'source',
@@ -59,5 +61,15 @@ class ContactMessage extends Model
         int $userId
     ): Builder {
         return $query->where('assigned_to', $userId);
+    }
+
+    public function property(): BelongsTo
+    {
+        return $this->belongsTo(Property::class);
+    }
+
+    public function lead(): BelongsTo
+    {
+        return $this->belongsTo(Lead::class);
     }
 }

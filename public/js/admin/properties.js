@@ -133,6 +133,13 @@ async function loadProperties(page = 1) {
         location_id: document.getElementById('filterLocation').value
     });
 
+    // Featured filter
+    const featuredFilter = document.getElementById('featuredFilter');
+
+    if (featuredFilter && featuredFilter.value !== '') {
+        params.set('is_featured', featuredFilter.value);
+    }
+
     const tbody = document.getElementById('propertiesTableBody');
 
     tbody.innerHTML = `
@@ -162,6 +169,7 @@ async function loadProperties(page = 1) {
         `;
     }
 }
+
 
 
 // --------------------------------------------------
@@ -224,6 +232,16 @@ function renderProperties(properties) {
 
                 <td>
                     <div class="btn-group btn-group-sm">
+                        <button type="button"
+                                class="btn btn-sm btn-outline-warning toggle-featured-property"
+                                data-id="${property.id}"
+                                data-featured="${property.is_featured ? 1 : 0}"
+                                title="${property.is_featured ? 'Remove Featured' : 'Mark as Featured'}">
+
+                            <i class="bi ${property.is_featured
+                                ? 'bi-star-fill'
+                                : 'bi-star'}"></i>
+                        </button>
                         <button class="btn btn-outline-primary"
                                 onclick="editProperty(${property.id})"
                                 title="Edit">
@@ -238,6 +256,41 @@ function renderProperties(properties) {
                                 title="Change status">
                             <i class="bi bi-arrow-repeat"></i>
                         </button>
+
+                        <button class="btn btn-sm btn-outline-info manage-property-images"
+                                data-id="${property.id}"
+                                data-title="${escapeHtml(property.title)}"
+                                title="Manage Images">
+                            <i class="bi bi-images"></i>
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-sm btn-outline-warning manage-property-documents"
+                                data-id="${property.id}"
+                                data-title="${escapeHtml(property.title)}"
+                                title="Manage Documents">
+                            <i class="bi bi-file-earmark-text"></i>
+                        </button>
+
+                        <button type="button"
+                            class="btn btn-sm btn-outline-secondary view-property-history"
+                            data-id="${property.id}"
+                            data-title="${escapeHtml(property.title)}"
+                            title="View Status History">
+
+                            <i class="bi bi-clock-history"></i>
+                        </button>
+
+
+                        <button type="button"
+                            class="btn btn-sm btn-outline-primary view-property-enquiries"
+                            data-id="${property.id}"
+                            data-title="${escapeHtml(property.title)}"
+                            title="View Enquiries">
+
+                            <i class="bi bi-envelope"></i>
+                        </button>
+
 
                         <button class="btn btn-outline-danger"
                                 onclick="deleteProperty(${property.id})"
@@ -705,3 +758,62 @@ function bindPropertyEvents() {
         loadProperties(1);
     });
 }
+
+// Toggle featured property status
+document.addEventListener('click', async function (event) {
+
+    const button = event.target.closest('.toggle-featured-property');
+
+    if (!button) return;
+
+    const propertyId = button.dataset.id;
+
+    const currentStatus = button.dataset.featured === '1';
+
+    const newStatus = !currentStatus;
+
+    button.disabled = true;
+
+    try {
+
+        const response = await AdminAPI.patch(
+            `/admin/properties/${propertyId}/featured`,
+            {
+                is_featured: newStatus ? 1 : 0
+            }
+        );
+
+        if (!response.success) {
+            throw new Error(
+                response.message || 'Unable to update featured status.'
+            );
+        }
+
+        if (typeof window.showToast === 'function') {
+            window.showToast(response.message, 'success');
+        }
+
+        // Refresh property listing.
+        if (typeof window.loadProperties === 'function') {
+            window.loadProperties();
+        } else if (typeof window.refreshPropertyList === 'function') {
+            window.refreshPropertyList();
+        }
+
+    } catch (error) {
+
+        alert(error.message);
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+
+});
+
+
+document.getElementById('featuredFilter')
+    ?.addEventListener('change', function () {
+        loadProperties(1);
+    });

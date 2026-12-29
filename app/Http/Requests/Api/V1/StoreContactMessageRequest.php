@@ -21,6 +21,18 @@ class StoreContactMessageRequest extends FormRequest
             'subject' => ['nullable', 'string', 'max:255'],
             'message' => ['required', 'string', 'max:10000'],
 
+            // Optional property association.
+            // Only published, non-deleted properties are accepted.
+            'property_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('properties', 'id')
+                    ->where(function ($query) {
+                        $query->where('status', 'published')
+                            ->whereNull('deleted_at');
+                    }),
+            ],
+
             'source' => [
                 'sometimes',
                 Rule::in(['website', 'whatsapp', 'facebook', 'instagram', 'google', 'referral', 'phone', 'other']),

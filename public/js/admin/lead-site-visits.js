@@ -7,6 +7,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const list = document.getElementById('siteVisitList');
     const feedback = document.getElementById('siteVisitFeedbackMessages');
+    const pagination = document.getElementById('siteVisitPagination');
+    const paginationInfo = document.getElementById('siteVisitPaginationInfo');
 
     const form = document.getElementById('siteVisitForm');
     const modalElement = document.getElementById('siteVisitModal');
@@ -191,25 +193,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }).join('');
     }
 
-    function renderPagination(meta) {
-        const container = document.getElementById('siteVisitPagination');
-        if (!container) return;
-
-        if (!meta || meta.last_page <= 1) {
-            container.innerHTML = '';
-            return;
-        }
-
-        let html = '<nav aria-label="Site visit pagination"><ul class="pagination pagination-sm">';
-        for (let page = 1; page <= meta.last_page; page += 1) {
-            html += `<li class="page-item ${page === meta.current_page ? 'active' : ''}">
-                <button type="button" class="page-link" data-visit-page="${page}">${page}</button>
-            </li>`;
-        }
-        html += '</ul></nav>';
-        container.innerHTML = html;
-    }
-
     async function loadVisits(page = 1) {
         list.innerHTML = '<div class="text-center py-3">Loading visits...</div>';
 
@@ -219,7 +202,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
             visits = Array.isArray(pageData) ? pageData : (pageData.data || []);
             renderVisits();
-            renderPagination(Array.isArray(pageData) ? null : pageData);
+            AdminUI.renderPagination(
+                pagination,
+                paginationInfo,
+                Array.isArray(pageData) ? {} : (pageData.meta || pageData),
+                loadVisits
+            );
         } catch (error) {
             list.innerHTML = `
                 <div class="alert alert-danger">
@@ -367,11 +355,6 @@ document.addEventListener('DOMContentLoaded', function () {
             button.disabled = false;
             button.textContent = 'Save Visit';
         }
-    });
-
-    document.getElementById('siteVisitPagination')?.addEventListener('click', event => {
-        const button = event.target.closest('[data-visit-page]');
-        if (button) loadVisits(Number(button.dataset.visitPage));
     });
 
     list.addEventListener('click', async function (event) {

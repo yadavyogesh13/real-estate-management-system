@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const loading = document.getElementById('leadActivitiesLoading');
     const errorBox = document.getElementById('leadActivitiesError');
     const pagination = document.getElementById('activityPagination');
+    const paginationInfo = document.getElementById('activityPaginationInfo');
 
     const saveActivityBtn = document.getElementById('saveActivityBtn');
     const saveFollowUpBtn = document.getElementById('saveFollowUpBtn');
@@ -246,46 +247,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }).join('');
     }
 
-    function renderPagination(meta) {
-
-        if (!meta || meta.last_page <= 1) {
-            pagination.innerHTML = '';
-            return;
-        }
-
-        let html = `
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <small class="text-muted">
-                    Page ${meta.current_page} of ${meta.last_page}
-                    · ${meta.total} activities
-                </small>
-
-                <div class="btn-group">
-        `;
-
-        html += `
-            <button type="button"
-                    class="btn btn-sm btn-outline-secondary"
-                    data-page="${meta.current_page - 1}"
-                    ${meta.current_page <= 1 ? 'disabled' : ''}>
-                Previous
-            </button>
-        `;
-
-        html += `
-            <button type="button"
-                    class="btn btn-sm btn-outline-secondary"
-                    data-page="${meta.current_page + 1}"
-                    ${meta.current_page >= meta.last_page ? 'disabled' : ''}>
-                Next
-            </button>
-        `;
-
-        html += '</div></div>';
-
-        pagination.innerHTML = html;
-    }
-
     // --------------------------------------------------
     // Load activities
     // --------------------------------------------------
@@ -314,7 +275,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const meta = response.data?.pagination || {};
 
             renderActivities(items);
-            renderPagination(meta);
+            AdminUI.renderPagination(pagination, paginationInfo, meta, loadActivities);
 
         } catch (error) {
 
@@ -462,19 +423,6 @@ document.addEventListener('DOMContentLoaded', function () {
     // --------------------------------------------------
     // Pagination and refresh
     // --------------------------------------------------
-
-    pagination?.addEventListener('click', function (event) {
-
-        const button = event.target.closest('[data-page]');
-
-        if (!button || button.disabled) return;
-
-        const page = Number(button.dataset.page);
-
-        if (page > 0) {
-            loadActivities(page);
-        }
-    });
 
     document.getElementById('refreshActivitiesBtn')
         ?.addEventListener('click', function () {

@@ -27,6 +27,9 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'phone',
+        'role_id',
+        'status',
     ];
 
     /**
@@ -60,14 +63,42 @@ class User extends Authenticatable
 
     public function hasPermission(string $permission): bool
     {
-        if (!$this->role || !$this->role->is_active) {
+        $role = $this->role;
+
+        if (
+            !$role ||
+            !$role->is_active ||
+            $this->status !== 'active'
+        ) {
             return false;
         }
 
-        return $this->role->permissions()
+        if ($role->slug === 'admin') {
+            return true;
+        }
+
+        return $role->permissions()
             ->where('permissions.slug', $permission)
             ->where('permissions.is_active', true)
             ->exists();
+    }
+
+    public function hasAdminPanelAccess(): bool
+    {
+        $role = $this->role;
+
+        if (
+            !$role ||
+            !$role->is_active ||
+            $this->status !== 'active'
+        ) {
+            return false;
+        }
+
+        return $role->slug === 'admin'
+            || $role->permissions()
+                ->where('permissions.is_active', true)
+                ->exists();
     }
 
     // User can create multiple properties

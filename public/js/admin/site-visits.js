@@ -252,59 +252,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     /**
-     * Render pagination.
-     */
-    function renderPagination(meta) {
-
-        pagination.innerHTML = '';
-
-        if (!meta || meta.last_page <= 1) {
-            return;
-        }
-
-        const current = meta.current_page;
-        const last = meta.last_page;
-
-        function addPage(label, page, disabled = false, active = false) {
-
-            const li = document.createElement('li');
-
-            li.className = `page-item
-                ${disabled ? 'disabled' : ''}
-                ${active ? 'active' : ''}`;
-
-            const button = document.createElement('button');
-
-            button.type = 'button';
-            button.className = 'page-link';
-            button.textContent = label;
-            button.disabled = disabled;
-
-            button.addEventListener('click', function () {
-                loadVisits(page);
-            });
-
-            li.appendChild(button);
-            pagination.appendChild(li);
-        }
-
-        addPage('Previous', current - 1, current === 1);
-
-        for (let page = 1; page <= last; page++) {
-
-            if (
-                page === 1 ||
-                page === last ||
-                Math.abs(page - current) <= 2
-            ) {
-                addPage(String(page), page, false, page === current);
-            }
-        }
-
-        addPage('Next', current + 1, current === last);
-    }
-
-    /**
      * Load site visits from the server.
      */
     async function loadVisits(page = 1) {
@@ -336,10 +283,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const meta = response.meta;
 
-            paginationInfo.textContent =
-                `Showing ${meta.from ?? 0} to ${meta.to ?? 0} of ${meta.total} records`;
-
-            renderPagination(meta);
+            AdminUI.renderPagination(pagination, paginationInfo, meta, loadVisits);
 
         } catch (error) {
 

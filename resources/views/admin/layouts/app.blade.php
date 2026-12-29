@@ -15,7 +15,6 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    @stack('styles')
     <style>
         :root {
             --sidebar-width: 250px;
@@ -126,6 +125,83 @@
             box-shadow: 0 2px 12px rgba(15, 23, 42, .04);
         }
 
+        .modal-dialog {
+            max-width: min(var(--bs-modal-width, 500px), calc(100vw - 1rem));
+        }
+
+        .modal-content {
+            max-height: calc(100vh - 1rem);
+            max-height: calc(100dvh - 1rem);
+        }
+
+        .modal-content > form {
+            display: flex;
+            flex: 1 1 auto;
+            flex-direction: column;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .modal-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: auto;
+            overscroll-behavior: contain;
+            overflow-wrap: anywhere;
+        }
+
+        .modal-footer {
+            flex-wrap: wrap;
+            gap: .5rem;
+        }
+
+        .modal-footer > * {
+            margin: 0 !important;
+        }
+
+        .modal-footer > .me-auto {
+            margin-inline-end: auto !important;
+        }
+
+        .admin-pagination {
+            flex-wrap: wrap;
+            max-width: 100%;
+        }
+
+        .admin-pagination .page-link {
+            min-width: 2.25rem;
+            text-align: center;
+        }
+
+        @media (max-width: 575.98px) {
+            .modal-dialog {
+                margin: .5rem auto;
+            }
+
+            .modal-dialog-centered {
+                min-height: calc(100% - 1rem);
+            }
+
+            .modal-header {
+                gap: .75rem;
+                align-items: flex-start;
+            }
+
+            .modal-title {
+                overflow-wrap: anywhere;
+            }
+
+            .modal-body {
+                padding: 1rem;
+            }
+
+            .modal-footer > .btn {
+                flex: 1 1 8rem;
+                min-width: 0;
+                white-space: normal;
+            }
+        }
+
         @media (max-width: 991px) {
             .admin-sidebar {
                 transform: translateX(-100%);
@@ -165,6 +241,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ asset('js/admin-ui.js') }}"></script>
 
     <script>
         document.getElementById('sidebarToggle')?.addEventListener('click', function () {

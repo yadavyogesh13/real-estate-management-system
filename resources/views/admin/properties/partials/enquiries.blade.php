@@ -49,8 +49,9 @@
                     </table>
                 </div>
 
-                <div id="propertyEnquiriesPagination"
-                     class="mt-3"></div>
+                <nav class="mt-3" aria-label="Property enquiry pagination">
+                    <ul class="pagination pagination-sm mb-0" id="propertyEnquiriesPagination"></ul>
+                </nav>
 
             </div>
 

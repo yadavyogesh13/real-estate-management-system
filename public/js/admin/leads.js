@@ -211,79 +211,6 @@ document.addEventListener('DOMContentLoaded', async function () {
         }).join('');
     }
 
-    function renderPagination(meta) {
-        if (!elements.pagination) return;
-
-        const current = Number(meta.current_page || 1);
-        const last = Number(meta.last_page || 1);
-
-        let html = '';
-
-        html += `
-            <li class="page-item ${current <= 1 ? 'disabled' : ''}">
-                <button class="page-link" data-page="${current - 1}">
-                    Previous
-                </button>
-            </li>
-        `;
-
-        const start = Math.max(1, current - 2);
-        const end = Math.min(last, current + 2);
-
-        if (start > 1) {
-            html += `
-                <li class="page-item">
-                    <button class="page-link" data-page="1">1</button>
-                </li>
-            `;
-
-            if (start > 2) {
-                html += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
-            }
-        }
-
-        for (let page = start; page <= end; page++) {
-            html += `
-                <li class="page-item ${page === current ? 'active' : ''}">
-                    <button class="page-link" data-page="${page}">
-                        ${page}
-                    </button>
-                </li>
-            `;
-        }
-
-        if (end < last) {
-            if (end < last - 1) {
-                html += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
-            }
-
-            html += `
-                <li class="page-item">
-                    <button class="page-link" data-page="${last}">
-                        ${last}
-                    </button>
-                </li>
-            `;
-        }
-
-        html += `
-            <li class="page-item ${current >= last ? 'disabled' : ''}">
-                <button class="page-link" data-page="${current + 1}">
-                    Next
-                </button>
-            </li>
-        `;
-
-        elements.pagination.innerHTML = html;
-    }
-
-    function renderPaginationInfo(meta) {
-        if (!elements.paginationInfo) return;
-
-        elements.paginationInfo.textContent =
-            `Showing ${meta.from ?? 0} to ${meta.to ?? 0} of ${meta.total ?? 0} leads`;
-    }
-
     function getFilters() {
         const params = new URLSearchParams();
 
@@ -332,8 +259,15 @@ document.addEventListener('DOMContentLoaded', async function () {
 
             renderLeads(response.data || []);
             renderStatistics(response.statistics || {});
-            renderPagination(response.meta || {});
-            renderPaginationInfo(response.meta || {});
+            AdminUI.renderPagination(
+                elements.pagination,
+                elements.paginationInfo,
+                response.meta || {},
+                (page) => {
+                    currentPage = page;
+                    loadLeads();
+                }
+            );
 
         } catch (error) {
             console.error('Lead loading error:', error);
@@ -465,20 +399,6 @@ document.addEventListener('DOMContentLoaded', async function () {
         elements.perPage.value = '10';
 
         currentPage = 1;
-        loadLeads();
-    });
-
-    // Change pagination.
-    elements.pagination?.addEventListener('click', function (event) {
-        const button = event.target.closest('button[data-page]');
-
-        if (!button) return;
-
-        const page = Number(button.dataset.page);
-
-        if (page < 1) return;
-
-        currentPage = page;
         loadLeads();
     });
 

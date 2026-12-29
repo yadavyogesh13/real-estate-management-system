@@ -18,6 +18,16 @@ class DatabaseSeeder extends Seeder
         // User::factory(10)->create();
 
         $this->call([
+            RoleSeeder::class,
+            ApiPermissionSeeder::class,
+            SiteVisitPermissionSeeder::class,
+            ContactOwnerPermissionSeeder::class,
+            DashboardPermissionSeeder::class,
+            MasterDataPermissionSeeder::class,
+            CmsPermissionSeeder::class,
+            PropertyAnalyticsPermissionSeeder::class,
+            AdminPermissionSeeder::class,
+            AdminAccountSeeder::class,
             CategorySeeder::class,
             LocationSeeder::class,
             AmenitySeeder::class,
@@ -28,12 +38,6 @@ class DatabaseSeeder extends Seeder
             BlogCategorySeeder::class,
             BlogSeeder::class,
             PageSeeder::class,
-            ApiPermissionSeeder::class,
-            SiteVisitPermissionSeeder::class,
-            ContactOwnerPermissionSeeder::class,
-            DashboardPermissionSeeder::class,
-            MasterDataPermissionSeeder::class,
-            CmsPermissionSeeder::class,
         ]);
     }
 }

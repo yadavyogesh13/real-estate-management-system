@@ -477,7 +477,12 @@
             </div>
         </div>
 
-        <div id="siteVisitPagination" class="mt-3"></div>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+            <small class="text-muted" id="siteVisitPaginationInfo"></small>
+            <nav aria-label="Lead site visit pagination">
+                <ul class="pagination pagination-sm mb-0" id="siteVisitPagination"></ul>
+            </nav>
+        </div>
     </div>
 </div>
 
@@ -698,7 +703,12 @@
                             <p class="text-muted mb-0">Loading activities...</p>
                         </div>
 
-                        <div id="activityPagination" class="mt-3"></div>
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+                            <small class="text-muted" id="activityPaginationInfo"></small>
+                            <nav aria-label="Lead activity pagination">
+                                <ul class="pagination pagination-sm mb-0" id="activityPagination"></ul>
+                            </nav>
+                        </div>
 
                     </div>
                 </div>

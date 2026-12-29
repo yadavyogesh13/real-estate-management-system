@@ -135,7 +135,7 @@
                 <div class="col-xl-2 col-md-6">
                     <label class="form-label">Rows per page</label>
                     <select class="form-select" id="leadPerPage">
-                        <option value="10">10</option>
+                        <option value="10" selected>10</option>
                         <option value="25">25</option>
                         <option value="50">50</option>
                         <option value="100">100</option>
@@ -304,7 +304,7 @@
      aria-labelledby="leadModalLabel"
      aria-hidden="true">
 
-    <div class="modal-dialog modal-xl modal-dialog-scrollable lead-modal-dialog">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
 
         <div class="modal-content">
 
@@ -410,48 +410,6 @@
         color: #6c757d;
     }
 
-    #leadModal .lead-modal-dialog {
-        max-width: 95%;
-        height: calc(100vh - 30px);
-        margin: 15px auto;
-    }
-
-    #leadModal .modal-content {
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-    }
-
-    #leadModal .modal-header,
-    #leadModal .modal-footer {
-        flex-shrink: 0;
-        background: #fff;
-    }
-
-    #leadModal .modal-body {
-        flex: 1 1 auto;
-        min-height: 0;
-        overflow-y: auto;
-        overflow-x: hidden;
-        padding: 24px;
-    }
-
-    @media (max-width: 767px) {
-        #leadModal .lead-modal-dialog {
-            max-width: 100%;
-            height: 100%;
-            margin: 0;
-        }
-
-        #leadModal .modal-content {
-            border-radius: 0;
-        }
-
-        #leadModal .modal-body {
-            padding: 15px;
-        }
-    }
 </style>
 @endpush
 

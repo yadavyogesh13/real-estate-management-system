@@ -121,43 +121,6 @@ document.addEventListener('DOMContentLoaded', function () {
         `).join('');
     }
 
-    function renderPagination(meta) {
-
-        if (!meta || meta.last_page <= 1) {
-            pagination.innerHTML = '';
-            return;
-        }
-
-        let html = `
-            <div class="d-flex justify-content-between align-items-center">
-                <small class="text-muted">
-                    Page ${meta.current_page} of ${meta.last_page}
-                </small>
-
-                <div class="btn-group">
-        `;
-
-        html += `
-            <button type="button"
-                class="btn btn-sm btn-outline-secondary enquiry-page"
-                data-page="${meta.current_page - 1}"
-                ${meta.current_page <= 1 ? 'disabled' : ''}>
-                Previous
-            </button>
-
-            <button type="button"
-                class="btn btn-sm btn-outline-secondary enquiry-page"
-                data-page="${meta.current_page + 1}"
-                ${meta.current_page >= meta.last_page ? 'disabled' : ''}>
-                Next
-            </button>
-        `;
-
-        html += '</div></div>';
-
-        pagination.innerHTML = html;
-    }
-
     async function loadEnquiries(page = 1) {
 
         resetModal();
@@ -172,10 +135,7 @@ document.addEventListener('DOMContentLoaded', function () {
             loading.classList.add('d-none');
 
             renderEnquiries(response.data || []);
-            renderPagination(response.meta);
-
-            count.textContent =
-                `Total enquiries: ${response.meta?.total ?? 0}`;
+            AdminUI.renderPagination(pagination, count, response.meta, loadEnquiries);
 
         } catch (error) {
 
@@ -204,16 +164,6 @@ document.addEventListener('DOMContentLoaded', function () {
         modal.show();
 
         loadEnquiries(1);
-    });
-
-    // Enquiry pagination
-    pagination.addEventListener('click', function (event) {
-
-        const button = event.target.closest('.enquiry-page');
-
-        if (!button || button.disabled) return;
-
-        loadEnquiries(Number(button.dataset.page));
     });
 
 });

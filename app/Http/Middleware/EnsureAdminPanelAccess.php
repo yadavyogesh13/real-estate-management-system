@@ -23,10 +23,7 @@ class EnsureAdminPanelAccess
                 ->withErrors(['email' => 'Your account is inactive.']);
         }
 
-        $isAdmin = $user->role?->slug === 'admin';
-        $canViewDashboard = $user->hasPermission('dashboard.view');
-
-        if (!$isAdmin && !$canViewDashboard) {
+        if (!$user->hasAdminPanelAccess()) {
             abort(403, 'You are not authorized to access the admin panel.');
         }
 

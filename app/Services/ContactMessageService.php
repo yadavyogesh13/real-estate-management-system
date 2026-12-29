@@ -23,13 +23,16 @@ class ContactMessageService
         return $this->repository->create($data);
     }
 
+   
     public function assign(
         ContactMessage $message,
-        int $userId
+        int $userId,
+        \App\Models\User $performedBy
     ): ContactMessage {
         $this->ensureOpen($message);
 
-        return DB::transaction(function () use ($message, $userId) {
+        return DB::transaction(function () use ($message, $userId, $performedBy) {
+
             $message->update([
                 'assigned_to' => $userId,
                 'status' => 'in_progress',
@@ -39,11 +42,13 @@ class ContactMessageService
                 'contact_message.assigned',
                 $message,
                 'Contact message assigned to user ID ' . $userId
+                    . ' by ' . $performedBy->name
             );
 
             return $this->repository->findById($message->id);
         });
     }
+
 
     public function reply(
         ContactMessage $message,

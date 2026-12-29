@@ -48,7 +48,11 @@ class ContactMessageRepository
 
     public function findById(int $id): ?ContactMessage
     {
-        return ContactMessage::with(['assignedUser', 'creator'])->find($id);
+        return ContactMessage::with([
+            'assignedUser',
+            'creator',
+            'property',
+        ])->find($id);
     }
 
     public function create(array $data): ContactMessage

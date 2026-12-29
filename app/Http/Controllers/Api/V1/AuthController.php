@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Permission;
 use App\Models\User;
 use App\Support\ApiResponse;
 use Illuminate\Http\Request;
@@ -76,10 +77,12 @@ class AuthController extends Controller
             'email' => $user->email,
             'phone' => $user->phone,
             'role' => $user->role?->name,
-            'permissions' => $user->role?->permissions
-                ->where('is_active', true)
-                ->pluck('slug')
-                ->values(),
+            'permissions' => $user->role?->slug === 'admin'
+                ? Permission::active()->orderBy('module')->pluck('slug')
+                : $user->role?->permissions
+                    ->where('is_active', true)
+                    ->pluck('slug')
+                    ->values(),
         ], 'User profile retrieved successfully.');
     }
 

@@ -157,9 +157,9 @@
                     </div>
 
                     <div class="col-md-2">
-                        <label class="form-label">Per Page</label>
+                        <label class="form-label" for="visitPerPage">Rows per page</label>
                         <select id="visitPerPage" class="form-select">
-                            <option value="10">10</option>
+                            <option value="10" selected>10</option>
                             <option value="25">25</option>
                             <option value="50">50</option>
                             <option value="100">100</option>

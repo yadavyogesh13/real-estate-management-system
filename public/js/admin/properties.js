@@ -130,7 +130,8 @@ async function loadProperties(page = 1) {
         status: document.getElementById('filterStatus').value,
         listing_type: document.getElementById('filterListingType').value,
         category_id: document.getElementById('filterCategory').value,
-        location_id: document.getElementById('filterLocation').value
+        location_id: document.getElementById('filterLocation').value,
+        per_page: document.getElementById('propertyPerPage').value
     });
 
     // Featured filter
@@ -157,7 +158,12 @@ async function loadProperties(page = 1) {
         );
 
         renderProperties(response.data || []);
-        renderPagination(response.meta);
+        AdminUI.renderPagination(
+            document.getElementById('pagination'),
+            document.getElementById('paginationInfo'),
+            response.meta,
+            loadProperties
+        );
 
     } catch (error) {
         tbody.innerHTML = `
@@ -308,56 +314,6 @@ function renderProperties(properties) {
 // --------------------------------------------------
 // Pagination
 // --------------------------------------------------
-
-function renderPagination(meta) {
-    const container = document.getElementById('pagination');
-
-    if (!meta || meta.last_page <= 1) {
-        container.innerHTML = '';
-    } else {
-        let html = `
-            <div class="btn-group btn-group-sm">
-                <button class="btn btn-outline-secondary"
-                        ${meta.current_page <= 1 ? 'disabled' : ''}
-                        onclick="loadProperties(${meta.current_page - 1})">
-                    Previous
-                </button>
-        `;
-
-        for (let page = 1; page <= meta.last_page; page++) {
-            html += `
-                <button class="btn ${page === meta.current_page
-                    ? 'btn-primary'
-                    : 'btn-outline-secondary'
-                }"
-                onclick="loadProperties(${page})">
-                    ${page}
-                </button>
-            `;
-        }
-
-        html += `
-                <button class="btn btn-outline-secondary"
-                        ${meta.current_page >= meta.last_page ? 'disabled' : ''}
-                        onclick="loadProperties(${meta.current_page + 1})">
-                    Next
-                </button>
-            </div>
-        `;
-
-        container.innerHTML = html;
-    }
-
-    const start = meta.total === 0
-        ? 0
-        : ((meta.current_page - 1) * meta.per_page) + 1;
-
-    const end = Math.min(meta.current_page * meta.per_page, meta.total);
-
-    document.getElementById('paginationInfo').textContent =
-        `Showing ${start}–${end} of ${meta.total} properties`;
-}
-
 
 // --------------------------------------------------
 // Reset form
@@ -741,7 +697,8 @@ function bindPropertyEvents() {
         'filterStatus',
         'filterListingType',
         'filterCategory',
-        'filterLocation'
+        'filterLocation',
+        'propertyPerPage'
     ].forEach(id => {
         document.getElementById(id).addEventListener('change', () => {
             loadProperties(1);
@@ -754,6 +711,7 @@ function bindPropertyEvents() {
         document.getElementById('filterListingType').value = '';
         document.getElementById('filterCategory').value = '';
         document.getElementById('filterLocation').value = '';
+        document.getElementById('propertyPerPage').value = '10';
 
         loadProperties(1);
     });

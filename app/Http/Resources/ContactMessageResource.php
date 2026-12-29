@@ -23,17 +23,31 @@ class ContactMessageResource extends JsonResource
             'closed_at' => $this->closed_at,
 
             'assigned_user' => $this->whenLoaded('assignedUser', function () {
-                return [
-                    'id' => $this->assignedUser?->id,
-                    'name' => $this->assignedUser?->name,
-                ];
+                return $this->assignedUser
+                    ? [
+                        'id' => $this->assignedUser->id,
+                        'name' => $this->assignedUser->name,
+                    ]
+                    : null;
             }),
 
             'creator' => $this->whenLoaded('creator', function () {
-                return [
-                    'id' => $this->creator?->id,
-                    'name' => $this->creator?->name,
-                ];
+                return $this->creator
+                    ? [
+                        'id' => $this->creator->id,
+                        'name' => $this->creator->name,
+                    ]
+                    : null;
+            }),
+
+            'property' => $this->whenLoaded('property', function () {
+                return $this->property
+                    ? [
+                        'id' => $this->property->id,
+                        'title' => $this->property->title,
+                        'property_code' => $this->property->property_code,
+                    ]
+                    : null;
             }),
 
             'created_at' => $this->created_at,

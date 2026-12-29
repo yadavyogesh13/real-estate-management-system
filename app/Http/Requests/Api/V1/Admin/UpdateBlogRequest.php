@@ -7,6 +7,19 @@ use Illuminate\Validation\Rule;
 
 class UpdateBlogRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        $categoryIds = $this->input('category_ids');
+
+        if (
+            is_array($categoryIds)
+            && count($categoryIds) === 1
+            && in_array($categoryIds[0], ['', null], true)
+        ) {
+            $this->merge(['category_ids' => []]);
+        }
+    }
+
     public function authorize(): bool
     {
         return $this->user()?->hasPermission('blog.update') ?? false;

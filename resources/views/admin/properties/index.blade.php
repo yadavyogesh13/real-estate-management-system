@@ -165,6 +165,16 @@
                             <option value="0">Not Featured</option>
                         </select>
                     </div>
+
+                    <div class="col-md-2">
+                        <label for="propertyPerPage" class="form-label">Rows per page</label>
+                        <select id="propertyPerPage" class="form-select">
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
                 </div>
             </div>
 
@@ -241,7 +251,7 @@
 
     <div class="modal fade" id="propertyModal" tabindex="-1" aria-labelledby="propertyModalTitle" aria-hidden="true">
 
-        <div class="modal-dialog modal-xl modal-dialog-scrollable property-modal-dialog">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
 
             <div class="modal-content">
 
@@ -390,59 +400,6 @@
 @push('styles')
 
     <style>
-        /* Property modal sizing */
-
-        #propertyModal .property-modal-dialog {
-            max-width: 95%;
-            height: calc(100vh - 30px);
-            margin: 15px auto;
-        }
-
-        #propertyModal .modal-content {
-            height: 100%;
-            max-height: 100%;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        #propertyModal .modal-header {
-            flex-shrink: 0;
-            background: #fff;
-            z-index: 2;
-        }
-
-        #propertyModal .modal-body {
-            flex: 1 1 auto;
-            min-height: 0;
-            overflow-y: auto;
-            overflow-x: hidden;
-            padding: 24px;
-        }
-
-        #propertyModal .modal-footer {
-            flex-shrink: 0;
-            background: #fff;
-            z-index: 2;
-        }
-
-        /* Modal scrollbar */
-
-        #propertyModal .modal-body::-webkit-scrollbar {
-            width: 7px;
-        }
-
-        #propertyModal .modal-body::-webkit-scrollbar-track {
-            background: #f1f1f1;
-        }
-
-        #propertyModal .modal-body::-webkit-scrollbar-thumb {
-            background: #bdbdbd;
-            border-radius: 10px;
-        }
-
-        /* Table */
-
         #propertiesTableBody td {
             vertical-align: middle;
         }
@@ -462,26 +419,6 @@
             justify-content: center;
             background: #f1f3f5;
             border-radius: 6px;
-        }
-
-        /* Responsive modal */
-
-        @media (max-width: 767px) {
-
-            #propertyModal .property-modal-dialog {
-                max-width: 100%;
-                height: 100%;
-                margin: 0;
-            }
-
-            #propertyModal .modal-content {
-                border-radius: 0;
-            }
-
-            #propertyModal .modal-body {
-                padding: 15px;
-            }
-
         }
     </style>
 

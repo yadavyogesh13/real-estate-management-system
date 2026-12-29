@@ -1,59 +1,99 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Real Estate Management System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel application for property listings, lead and site-visit workflows, owner submissions, website content, and permission-controlled administration.
 
-## About Laravel
+## Setup
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+1. Install PHP and Composer dependencies:
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+   ```powershell
+   composer install
+   ```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+2. Create the local environment file and application key:
 
-## Learning Laravel
+   ```powershell
+   Copy-Item .env.example .env
+   php artisan key:generate
+   ```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+3. Configure the database in `.env`. For the first administrator, set a unique `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD` of at least 12 characters. `ADMIN_NAME` is optional.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+4. Create the schema, permissions, administrator role, and optional first administrator:
 
-## Laravel Sponsors
+   ```powershell
+   php artisan migrate --seed
+   ```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+   The administrator account is created only when valid `ADMIN_EMAIL` and `ADMIN_PASSWORD` values are configured. The seeder never installs a default password and will not overwrite an existing account. If these values are omitted, provision an administrator account before accessing the admin panel.
 
-### Premium Partners
+5. Install and compile frontend dependencies:
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+   ```powershell
+   npm install
+   npm run build
+   ```
 
-## Contributing
+6. Enable public storage for uploaded images and documents, then start the application:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+   ```powershell
+   php artisan storage:link
+   php artisan serve
+   ```
 
-## Code of Conduct
+## Admin sign-in and permissions
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- Open `/admin/login` and sign in with an active user account and active role.
+- The `admin` role has every active permission. Admin accounts can access all project modules and agent-management functions.
+- An admin can open **Agents & Permissions** from the sidebar to create an agent with a name, email, phone, and password, then select permissions by module.
+- Each agent has an individual role behind the scenes. Changing one agent's permissions does not change another agent's access.
+- Granting an action permission also grants that module's `view` permission so the agent can open the module page. Agent-management permission is never offered for delegation.
+- An agent without `dashboard.view` is sent to the first module they can access. Their dashboard and all unassigned modules remain blocked by server-side permission checks.
+- Deactivating an agent blocks admin-panel access, prevents future API sign-ins, and revokes its existing Sanctum tokens. Updating permissions takes effect on subsequent requests.
 
-## Security Vulnerabilities
+## Project flow
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Public website and API
 
-## License
+1. Public pages request published properties, categories, locations, amenities, blog content, and other website content from the versioned public API under `/api/v1`.
+2. Public forms submit contact messages and owner property submissions to their API endpoints. Requests validate the submitted data before the controller hands work to its service.
+3. The service/repository layer persists data through Eloquent models. API resources shape property, lead, message, site-visit, and submission responses.
+4. Authenticated API operations use Sanctum and the same role-permission checks as the admin panel.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Admin panel
+
+1. A user signs in through the web session at `/admin/login`. Inactive accounts or roles cannot enter.
+2. Admin pages are registered in `routes/web.php`, checked by the admin-panel and module permission middleware, and rendered with Blade layouts and page-specific JavaScript.
+3. The browser requests paginated data and submits actions to the admin web endpoints or the existing `/api/v1` endpoints. Form requests validate input and authorization.
+4. Controllers coordinate services and repositories; services apply business rules and transactions; repositories query the models; resources format JSON responses.
+5. The sidebar displays only modules the signed-in user can view. The server enforces permissions independently, so hiding a link is not the access control.
+
+### Main workflows
+
+- **Properties:** maintain categories, locations, amenities, property details, images, documents, status history, and enquiries.
+- **Leads:** create and update enquiries, assign agents, record activity and follow-ups, associate properties, and progress or close leads.
+- **Site visits:** schedule visits, assign agents, reschedule, complete, mark no-show, or cancel.
+- **Contact messages:** review incoming enquiries, assign, reply, and close.
+- **Owner submissions:** review owner-provided listings, assign reviewers, approve or reject, then convert an approved submission into a draft property.
+- **Website content:** manage blog categories, blogs, pages, FAQs, testimonials, social links, and settings.
+- **Analytics and reports:** view property traffic and the existing lead, property, and site-visit reports.
+
+## Code map
+
+- `routes/web.php` — session-authenticated admin pages and web endpoints.
+- `routes/api.php` — public and Sanctum-authenticated API endpoints.
+- `app/Http/Requests` — input validation and request authorization.
+- `app/Http/Resources` — API response formats.
+- `app/Repositories` — database query and persistence access.
+- `app/Services` — business rules and transactional operations.
+- `app/Models` — Eloquent entities and relationships.
+- `resources/views/admin` and `public/js/admin` — admin UI.
+- `database/migrations` and `database/seeders` — schema, permissions, roles, and optional sample data.
+
+## Validation
+
+Run the automated test suite with:
+
+```powershell
+php artisan test
+```

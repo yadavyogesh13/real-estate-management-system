@@ -14,6 +14,13 @@ use App\Http\Controllers\Admin\LeadSiteVisitController;
 use App\Http\Controllers\Admin\LeadPropertyController as AdminLeadPropertyController;
 use App\Http\Controllers\Admin\PropertyImageController;
 use App\Http\Controllers\Admin\PropertyDocumentController;
+use App\Http\Controllers\Admin\ContactMessageController;
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\LocationController;
+use App\Http\Controllers\Admin\AmenityController;
+use App\Http\Controllers\Admin\ManagementPageController;
+use App\Http\Controllers\Admin\AgentController;
+
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])
     ->name('sitemap');
@@ -44,7 +51,78 @@ Route::prefix('admin')
                 ->name('logout');
 
             Route::get('/dashboard', [DashboardController::class, 'index'])
+                ->middleware('permission:dashboard.view')
                 ->name('dashboard');
+
+            Route::prefix('content')->name('content.')->group(function () {
+                Route::get('/blog-categories', [ManagementPageController::class, 'cms'])
+                    ->defaults('module', 'blog-categories')
+                    ->middleware('permission:blog_category.view')
+                    ->name('blog-categories.index');
+
+                Route::get('/blogs', [ManagementPageController::class, 'cms'])
+                    ->defaults('module', 'blogs')
+                    ->middleware('permission:blog.view')
+                    ->name('blogs.index');
+
+                Route::get('/pages', [ManagementPageController::class, 'cms'])
+                    ->defaults('module', 'pages')
+                    ->middleware('permission:page.view')
+                    ->name('pages.index');
+
+                Route::get('/faqs', [ManagementPageController::class, 'cms'])
+                    ->defaults('module', 'faqs')
+                    ->middleware('permission:faq.view')
+                    ->name('faqs.index');
+
+                Route::get('/testimonials', [ManagementPageController::class, 'cms'])
+                    ->defaults('module', 'testimonials')
+                    ->middleware('permission:testimonial.view')
+                    ->name('testimonials.index');
+
+                Route::get('/social-links', [ManagementPageController::class, 'cms'])
+                    ->defaults('module', 'social-links')
+                    ->middleware('permission:social_link.view')
+                    ->name('social-links.index');
+
+                Route::get('/settings', [ManagementPageController::class, 'cms'])
+                    ->defaults('module', 'settings')
+                    ->middleware('permission:setting.view')
+                    ->name('settings.index');
+            });
+
+            Route::get('/owner-submissions', [ManagementPageController::class, 'ownerSubmissions'])
+                ->middleware('permission:owner_submission.view')
+                ->name('owner-submissions.index');
+
+            Route::get('/analytics', [ManagementPageController::class, 'analytics'])
+                ->middleware('permission:property_analytics.view')
+                ->name('analytics.index');
+
+            Route::get('/reports', [ManagementPageController::class, 'reports'])
+                ->middleware('permission:reports.view')
+                ->name('reports.index');
+
+            Route::prefix('agents')
+                ->name('agents.')
+                ->middleware('permission:user.manage')
+                ->group(function () {
+                    Route::get('/', [AgentController::class, 'index'])
+                        ->name('index');
+                    Route::get('/data', [AgentController::class, 'data'])
+                        ->name('data');
+                    Route::post('/', [AgentController::class, 'store'])
+                        ->name('store');
+                    Route::get('/{agent}', [AgentController::class, 'show'])
+                        ->whereNumber('agent')
+                        ->name('show');
+                    Route::put('/{agent}', [AgentController::class, 'update'])
+                        ->whereNumber('agent')
+                        ->name('update');
+                    Route::patch('/{agent}/status', [AgentController::class, 'status'])
+                        ->whereNumber('agent')
+                        ->name('status');
+                });
 
             
             // Site Visit Management
@@ -368,5 +446,159 @@ Route::prefix('admin')
             Route::patch('/properties/{property}/featured',[PropertyController::class, 'updateFeatured'])
                 ->middleware('permission:property.update')
                 ->name('properties.featured');
+            
+                
+                /*
+                |--------------------------------------------------------------------------
+                | Contact Message Management
+                |--------------------------------------------------------------------------
+                */
+
+                Route::prefix('contact-messages')
+                    ->name('contact-messages.')
+                    ->group(function () {
+
+                        // Main page
+                        Route::get('/', [ContactMessageController::class, 'index'])
+                            ->middleware('permission:contact_message.view')
+                            ->name('index');
+
+                        // AJAX listing
+                        Route::get('/data', [ContactMessageController::class, 'data'])
+                            ->middleware('permission:contact_message.view')
+                            ->name('data');
+                        
+                        Route::get('/options', [ContactMessageController::class, 'options'])
+                            ->middleware('permission:contact_message.assign')
+                            ->name('options');
+
+                        // View individual message
+                        Route::get('/{contactMessage}', [ContactMessageController::class, 'show'])
+                            ->middleware('permission:contact_message.view')
+                            ->name('show');
+
+                        // Assign message
+                        Route::patch('/{contactMessage}/assign', [ContactMessageController::class, 'assign'])
+                            ->middleware('permission:contact_message.assign')
+                            ->name('assign');
+
+                        // Reply to message
+                        Route::patch('/{contactMessage}/reply', [ContactMessageController::class, 'reply'])
+                            ->middleware('permission:contact_message.reply')
+                            ->name('reply');
+
+                        // Close message
+                        Route::patch('/{contactMessage}/close', [ContactMessageController::class, 'close'])
+                            ->middleware('permission:contact_message.close')
+                            ->name('close');
+                });
+
+
+/*
+|--------------------------------------------------------------------------
+| Master Data Management
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('master-data')->name('master-data.')->group(function () {
+
+    // Categories
+    Route::prefix('categories')->name('categories.')->group(function () {
+
+        Route::get('/', [CategoryController::class, 'index'])
+            ->middleware('permission:category.view')
+            ->name('index');
+
+        Route::get('/data', [CategoryController::class, 'data'])
+            ->middleware('permission:category.view')
+            ->name('data');
+
+        Route::get('/{category}', [CategoryController::class, 'show'])
+            ->middleware('permission:category.view')
+            ->name('show');
+
+        Route::post('/', [CategoryController::class, 'store'])
+            ->middleware('permission:category.create')
+            ->name('store');
+
+        Route::put('/{category}', [CategoryController::class, 'update'])
+            ->middleware('permission:category.update')
+            ->name('update');
+
+        Route::patch('/{category}/status', [CategoryController::class, 'status'])
+            ->middleware('permission:category.update')
+            ->name('status');
+        
+        Route::get('/options', [CategoryController::class, 'options'])
+            ->middleware('permission:category.view')
+            ->name('options');
+    });
+
+    // Locations
+    Route::prefix('locations')->name('locations.')->group(function () {
+
+        Route::get('/', [LocationController::class, 'index'])
+            ->middleware('permission:location.view')
+            ->name('index');
+
+        Route::get('/data', [LocationController::class, 'data'])
+            ->middleware('permission:location.view')
+            ->name('data');
+
+        Route::get('/{location}', [LocationController::class, 'show'])
+            ->middleware('permission:location.view')
+            ->name('show');
+
+        Route::post('/', [LocationController::class, 'store'])
+            ->middleware('permission:location.create')
+            ->name('store');
+
+        Route::put('/{location}', [LocationController::class, 'update'])
+            ->middleware('permission:location.update')
+            ->name('update');
+
+        Route::patch('/{location}/status', [LocationController::class, 'status'])
+            ->middleware('permission:location.update')
+            ->name('status');
+
+        Route::get('/options', [LocationController::class, 'options'])
+            ->middleware('permission:location.view')
+            ->name('options');
+    });
+
+    // Amenities
+    Route::prefix('amenities')->name('amenities.')->group(function () {
+
+        Route::get('/', [AmenityController::class, 'index'])
+            ->middleware('permission:amenity.view')
+            ->name('index');
+
+        Route::get('/data', [AmenityController::class, 'data'])
+            ->middleware('permission:amenity.view')
+            ->name('data');
+
+        Route::get('/{amenity}', [AmenityController::class, 'show'])
+            ->middleware('permission:amenity.view')
+            ->name('show');
+
+        Route::post('/', [AmenityController::class, 'store'])
+            ->middleware('permission:amenity.create')
+            ->name('store');
+
+        Route::put('/{amenity}', [AmenityController::class, 'update'])
+            ->middleware('permission:amenity.update')
+            ->name('update');
+
+        Route::patch('/{amenity}/status', [AmenityController::class, 'status'])
+            ->middleware('permission:amenity.update')
+            ->name('status');
+
+        Route::get('/options', [AmenityController::class, 'options'])
+            ->middleware('permission:amenity.view')
+            ->name('options');
+    });
+});
+
+
         });
     });

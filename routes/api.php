@@ -386,7 +386,7 @@ Route::prefix('v1')->group(function () {
 
     // Dashboard APIs
     Route::prefix('dashboard')
-    ->middleware('permission:dashboard.view')
+    ->middleware(['auth:sanctum', 'permission:dashboard.view'])
     ->group(function () {
 
         Route::get('/overview', [
@@ -423,7 +423,7 @@ Route::prefix('v1')->group(function () {
 
     // Reports APIs
     Route::prefix('reports')
-    ->middleware('permission:reports.view')
+    ->middleware(['auth:sanctum', 'permission:reports.view'])
     ->group(function () {
 
         Route::get('/leads', [
